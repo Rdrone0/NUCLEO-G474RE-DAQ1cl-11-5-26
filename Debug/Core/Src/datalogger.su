@@ -1,0 +1,7 @@
+../Core/Src/datalogger.c:35:6:DataLogger_Start	8	static
+../Core/Src/datalogger.c:55:6:DataLogger_Stop	24	static
+../Core/Src/datalogger.c:81:6:DataLogger_OnDataReady	8	static
+../Core/Src/datalogger.c:97:6:DataLogger_SPI1TxRxCplt	16	static
+../Core/Src/datalogger.c:143:6:DataLogger_MainLoopProcess	16	static
+../Core/Src/datalogger.c:155:6:DataLogger_GetStats	16	static
+../Core/Src/datalogger.c:164:6:HAL_SPI_TxRxCpltCallback	16	static

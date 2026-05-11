@@ -1,0 +1,5 @@
+../Core/Src/mpu9250.c:21:6:MPU9250_AssertCS	16	static
+../Core/Src/mpu9250.c:29:6:MPU9250_DeassertCS	16	static
+../Core/Src/mpu9250.c:38:13:WriteReg	24	static
+../Core/Src/mpu9250.c:47:16:ReadReg	32	static
+../Core/Src/mpu9250.c:59:6:MPU9250_Init	24	static

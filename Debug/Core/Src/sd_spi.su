@@ -1,0 +1,16 @@
+../Core/Src/sd_spi.c:36:20:CS_Assert	8	static
+../Core/Src/sd_spi.c:41:20:CS_Deassert	8	static
+../Core/Src/sd_spi.c:46:13:SpiSend	16	static
+../Core/Src/sd_spi.c:51:16:SpiRecv	24	static
+../Core/Src/sd_spi.c:59:16:SendCmd	24	static
+../Core/Src/sd_spi.c:87:13:EndCmd	8	static
+../Core/Src/sd_spi.c:94:16:WaitToken	24	static
+../Core/Src/sd_spi.c:106:12:WaitNotBusy	24	static
+../Core/Src/sd_spi.c:120:13:ConfigureSpi2Pins	32	static
+../Core/Src/sd_spi.c:132:13:SetPrescaler	16	static
+../Core/Src/sd_spi.c:143:5:SdSpi_Init	72	static
+../Core/Src/sd_spi.c:248:5:SdSpi_ReadBlock	40	static
+../Core/Src/sd_spi.c:267:5:SdSpi_WriteBlock	32	static
+../Core/Src/sd_spi.c:301:5:SdSpi_Sync	16	static
+../Core/Src/sd_spi.c:311:10:SdSpi_GetSectorCount	4	static
+../Core/Src/sd_spi.c:316:5:SdSpi_Status	4	static
