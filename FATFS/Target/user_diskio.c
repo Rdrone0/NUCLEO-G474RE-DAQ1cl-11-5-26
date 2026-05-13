@@ -137,10 +137,9 @@ DRESULT USER_write (
 {
   /* USER CODE BEGIN WRITE */
     if (pdrv != 0 || Stat & STA_NOINIT) return RES_NOTRDY;
-    for (UINT i = 0; i < count; i++) {
-        if (SdSpi_WriteBlock(sector + i, buff + (i * 512)) != 0)
-            return RES_ERROR;
-    }
+    /* Use CMD25 multi-block write when count > 1 — the card pipelines its
+       NAND-flush state across the batch instead of stalling once per sector. */
+    if (SdSpi_WriteBlocks(sector, buff, count) != 0) return RES_ERROR;
     return RES_OK;
   /* USER CODE END WRITE */
 }

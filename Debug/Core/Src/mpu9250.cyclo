@@ -1,5 +1,6 @@
-../Core/Src/mpu9250.c:21:6:MPU9250_AssertCS	2
-../Core/Src/mpu9250.c:29:6:MPU9250_DeassertCS	2
-../Core/Src/mpu9250.c:38:13:WriteReg	1
-../Core/Src/mpu9250.c:47:16:ReadReg	1
-../Core/Src/mpu9250.c:59:6:MPU9250_Init	1
+../Core/Src/mpu9250.c:7:13:ConfigureSpi1Pins	1
+../Core/Src/mpu9250.c:34:6:MPU9250_AssertCS	2
+../Core/Src/mpu9250.c:42:6:MPU9250_DeassertCS	2
+../Core/Src/mpu9250.c:51:13:WriteReg	1
+../Core/Src/mpu9250.c:60:16:ReadReg	1
+../Core/Src/mpu9250.c:72:6:MPU9250_Init	1

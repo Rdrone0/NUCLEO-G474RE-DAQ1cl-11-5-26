@@ -1,7 +1,9 @@
-../Core/Src/datalogger.c:35:6:DataLogger_Start	1
-../Core/Src/datalogger.c:55:6:DataLogger_Stop	5
-../Core/Src/datalogger.c:81:6:DataLogger_OnDataReady	2
-../Core/Src/datalogger.c:97:6:DataLogger_SPI1TxRxCplt	5
-../Core/Src/datalogger.c:143:6:DataLogger_MainLoopProcess	3
-../Core/Src/datalogger.c:155:6:DataLogger_GetStats	1
-../Core/Src/datalogger.c:164:6:HAL_SPI_TxRxCpltCallback	2
+../Core/Src/datalogger.c:37:20:NoteErr	3
+../Core/Src/datalogger.c:47:6:DataLogger_Start	1
+../Core/Src/datalogger.c:69:6:DataLogger_Stop	5
+../Core/Src/datalogger.c:97:6:DataLogger_OnDataReady	2
+../Core/Src/datalogger.c:113:6:DataLogger_SPI1TxRxCplt	5
+../Core/Src/datalogger.c:159:6:DataLogger_MainLoopProcess	4
+../Core/Src/datalogger.c:175:6:DataLogger_GetStats	1
+../Core/Src/datalogger.c:181:6:DataLogger_GetLastError	1
+../Core/Src/datalogger.c:190:6:HAL_SPI_TxRxCpltCallback	2

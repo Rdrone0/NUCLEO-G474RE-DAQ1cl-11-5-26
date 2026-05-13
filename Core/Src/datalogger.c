@@ -7,9 +7,10 @@
 #include <string.h>
 
 /* ------------------------------------------------------------------ */
-/* Ping-pong: two 4096-byte buffers, each holds 128 × 32-byte samples (128 ms) */
-#define BUF_SIZE    4096U
-#define SAMPLE_SIZE   32U  /* 4 timestamp + 14 IMU1 + 14 IMU2 */
+/* Ping-pong: two 16384-byte buffers, each holds 512 × 32-byte samples (512 ms).
+   Total slack ≈ 1 s, enough to ride out worst-case SD NAND-housekeeping pauses. */
+#define BUF_SIZE    16384U
+#define SAMPLE_SIZE    32U  /* 4 timestamp + 14 IMU1 + 14 IMU2 */
 
 static uint8_t ping_pong[2][BUF_SIZE];
 static volatile uint8_t  active_buf;     /* buffer being filled  */
@@ -30,6 +31,17 @@ static volatile uint32_t timestamp_raw;  /* captured at EXTI1 */
 static volatile uint32_t sample_count;
 static volatile uint32_t overflow_count;
 
+static volatile FRESULT  last_write_err = FR_OK;
+static volatile uint32_t last_write_err_loc = 0;
+
+static inline void NoteErr(FRESULT fr, uint32_t loc)
+{
+    if (fr != FR_OK && last_write_err == FR_OK) {
+        last_write_err = fr;
+        last_write_err_loc = loc;
+    }
+}
+
 /* ------------------------------------------------------------------ */
 
 void DataLogger_Start(void)
@@ -42,6 +54,8 @@ void DataLogger_Start(void)
     spi_state     = DL_IDLE;
     sample_count  = 0;
     overflow_count = 0;
+    last_write_err = FR_OK;
+    last_write_err_loc = 0;
 
     /* Build constant TX buffer for 15-byte burst read from 0x3B */
     imu_tx[0] = 0x80 | 0x3B;  /* ACCEL_XOUT_H, read flag */
@@ -64,7 +78,8 @@ void DataLogger_Stop(void)
     /* Write any completed buffer first (chronologically older) */
     if (write_pending) {
         UINT bw;
-        f_write(&USERFile, ping_pong[write_buf_idx], BUF_SIZE, &bw);
+        FRESULT fr = f_write(&USERFile, ping_pong[write_buf_idx], BUF_SIZE, &bw);
+        NoteErr(fr, 1);
         write_pending = 0;
     }
 
@@ -72,7 +87,8 @@ void DataLogger_Stop(void)
     if (buf_pos > 0) {
         memset(&ping_pong[active_buf][buf_pos], 0, BUF_SIZE - buf_pos);
         UINT bw;
-        f_write(&USERFile, ping_pong[active_buf], BUF_SIZE, &bw);
+        FRESULT fr = f_write(&USERFile, ping_pong[active_buf], BUF_SIZE, &bw);
+        NoteErr(fr, 2);
     }
 }
 
@@ -148,14 +164,24 @@ void DataLogger_MainLoopProcess(void)
     write_pending = 0;  /* clear before f_write so ISR can set it again */
 
     UINT bw;
-    f_write(&USERFile, ping_pong[idx], BUF_SIZE, &bw);
-    if (bw != BUF_SIZE) overflow_count++;
+    FRESULT fr = f_write(&USERFile, ping_pong[idx], BUF_SIZE, &bw);
+    NoteErr(fr, 3);
+    /* Only count short writes when f_write reported success — after an
+       FR_DISK_ERR, f_write returns fast with bw=0, which is not a fresh
+       drop and would otherwise inflate the OVF count every buffer. */
+    if (fr == FR_OK && bw != BUF_SIZE) overflow_count++;
 }
 
 void DataLogger_GetStats(uint32_t *samples, uint32_t *overflows)
 {
     *samples   = sample_count;
     *overflows = overflow_count;
+}
+
+void DataLogger_GetLastError(FRESULT *fr, uint32_t *loc)
+{
+    *fr  = last_write_err;
+    *loc = last_write_err_loc;
 }
 
 /* ------------------------------------------------------------------ */

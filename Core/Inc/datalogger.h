@@ -2,6 +2,7 @@
 #define __DATALOGGER_H
 
 #include <stdint.h>
+#include "ff.h"
 
 /* Called once when entering Stage 2 */
 void DataLogger_Start(void);
@@ -20,5 +21,11 @@ void DataLogger_SPI1TxRxCplt(void);
 
 /* Stats — safe to call from any context */
 void DataLogger_GetStats(uint32_t *samples, uint32_t *overflows);
+
+/* First f_write error captured across DataLogger sites, with location tag:
+   1 = DataLogger_Stop pending-buffer write
+   2 = DataLogger_Stop partial-buffer write
+   3 = DataLogger_MainLoopProcess write */
+void DataLogger_GetLastError(FRESULT *fr, uint32_t *loc);
 
 #endif /* __DATALOGGER_H */

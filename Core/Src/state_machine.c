@@ -4,7 +4,6 @@
 #include "sd_spi.h"
 #include "timestamp.h"
 #include "main.h"
-#include "spi.h"
 #include "tim.h"
 #include "usart.h"
 #include "app_fatfs.h"
@@ -173,6 +172,20 @@ void StateMachine_Process(void)
         if (fsr != FR_OK || fcr != FR_OK) {
             VCP_Printf("WARN: f_sync=%lu", (uint32_t)fsr);
             VCP_Printf(" f_close=%lu\r\n", (uint32_t)fcr);
+            FRESULT we; uint32_t wl;
+            DataLogger_GetLastError(&we, &wl);
+            if (we != FR_OK) {
+                VCP_Printf("  first write err FR=%lu", (uint32_t)we);
+                VCP_Printf(" loc=%lu\r\n", wl);
+            }
+            int sd_code; uint32_t sd_sec, sd_ret; uint8_t sd_resp;
+            SdSpi_GetLastError(&sd_code, &sd_sec, &sd_ret, &sd_resp);
+            if (sd_code != 0) {
+                VCP_Printf("  SD code=%ld", (uint32_t)(int32_t)sd_code);
+                VCP_Printf(" sector=%lu", sd_sec);
+                VCP_Printf(" retries=%lu", sd_ret);
+                VCP_Printf(" resp=0x%02lX\r\n", (uint32_t)sd_resp);
+            }
         }
         f_mount(NULL, USERPath, 0);
         SdSpi_Sync();   /* one last SPI-level busy wait */
@@ -193,7 +206,9 @@ void StateMachine_Process(void)
             DataLogger_GetStats(&n, &ov);
             VCP_Printf("Samples: %lu", n);
             VCP_Printf("  OVF: %lu\r\n", ov);
-            f_sync(&USERFile); /* commit FAT + dir entry every second */
+            /* periodic f_sync removed — blocking SD writes here cost us
+               buffer overflows; FAT + dir entry are committed once in the
+               flush block instead. */
         }
     }
 

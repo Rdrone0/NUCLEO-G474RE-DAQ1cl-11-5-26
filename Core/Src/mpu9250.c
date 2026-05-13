@@ -2,6 +2,19 @@
 #include "main.h"
 #include "spi.h"
 
+/* Override CubeMX MspInit GPIO defaults on SPI1 pins. CubeMX leaves PB3/PB4/PB5
+   at GPIO_SPEED_FREQ_LOW (~2 MHz slew) which corrupts 10.625 MHz SPI bursts. */
+static void ConfigureSpi1Pins(void)
+{
+    GPIO_InitTypeDef gp = {0};
+    gp.Pin       = GPIO_PIN_3 | GPIO_PIN_4 | GPIO_PIN_5;
+    gp.Mode      = GPIO_MODE_AF_PP;
+    gp.Pull      = GPIO_PULLUP;
+    gp.Speed     = GPIO_SPEED_FREQ_HIGH; /* HIGH not VERY_HIGH — breadboard rings */
+    gp.Alternate = GPIO_AF5_SPI1;
+    HAL_GPIO_Init(GPIOB, &gp);
+}
+
 /* MPU-9250 register map (subset) */
 #define REG_SMPLRT_DIV   0x19
 #define REG_CONFIG       0x1A
@@ -58,6 +71,8 @@ static uint8_t ReadReg(MPU9250_Id_t id, uint8_t reg)
 
 bool MPU9250_Init(MPU9250_Id_t id)
 {
+    ConfigureSpi1Pins();
+
     /* Hardware reset */
     WriteReg(id, REG_PWR_MGMT_1, 0x80);
     HAL_Delay(100);

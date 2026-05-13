@@ -120,7 +120,6 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  printf("hello world");
     StateMachine_Process();
     DataLogger_MainLoopProcess();
     /* USER CODE END WHILE */
